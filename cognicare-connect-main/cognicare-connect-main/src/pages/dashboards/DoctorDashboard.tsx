@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Brain, CalendarDays, ClipboardList, Download, Loader2, ScanLine, Sparkles, Users } from "lucide-react";
+import { CalendarDays, ClipboardList, Download, Loader2, ScanLine, Users } from "lucide-react";
 import DashboardShell from "./DashboardShell";
 import { DashboardKpiStrip } from "./DashboardKpiStrip";
 import NotificationBell from "@/components/NotificationBell";
@@ -76,7 +76,6 @@ const DoctorDashboard = () => {
   const [rxSubmitting, setRxSubmitting] = useState(false);
 
   const [preselectRxPatient, setPreselectRxPatient] = useState<string | null>(null);
-  const [preselectCwtImage, setPreselectCwtImage] = useState<string | null>(null);
 
   const loadPatientNames = useCallback(async (ids: string[]) => {
     const uniq = [...new Set(ids.filter(Boolean))];
@@ -178,10 +177,6 @@ const DoctorDashboard = () => {
           title: "Prescriptions",
           subtitle: "Prescribe for patients with an accepted or completed visit.",
         },
-        cwt: {
-          title: "CWT scan analysis",
-          subtitle: "Upload CWT spectrogram images (STFT-based time–frequency maps) and run the classifier.",
-        },
         mri: {
           title: "MRI scan analysis",
           subtitle: "Upload MRI slice images (PNG/JPG) for the dedicated MRI model (MRI.h5 on the server).",
@@ -272,11 +267,6 @@ const DoctorDashboard = () => {
     setActiveTab("prescriptions");
   };
 
-  const openCwtFromAppointment = (a: AppointmentRow) => {
-    setPreselectCwtImage(a.attachment_url?.startsWith("data:image") ? a.attachment_url : null);
-    setActiveTab("cwt");
-  };
-
   const activeMeta = tabCopy[activeTab as keyof typeof tabCopy] ?? tabCopy.appointments;
 
   return (
@@ -289,7 +279,6 @@ const DoctorDashboard = () => {
         items: [
           { id: "appointments", label: "Appointments", icon: <CalendarDays className="h-4 w-4 shrink-0 opacity-90" /> },
           { id: "prescriptions", label: "Prescriptions", icon: <ClipboardList className="h-4 w-4 shrink-0 opacity-90" /> },
-          { id: "cwt", label: "CWT scan", icon: <Brain className="h-4 w-4 shrink-0 opacity-90" /> },
           { id: "mri", label: "MRI scan", icon: <ScanLine className="h-4 w-4 shrink-0 opacity-90" /> },
           { id: "patients", label: "Patients", icon: <Users className="h-4 w-4 shrink-0 opacity-90" /> },
         ],
@@ -307,7 +296,6 @@ const DoctorDashboard = () => {
           <TabsList className="hidden">
             <TabsTrigger value="appointments" />
             <TabsTrigger value="prescriptions" />
-            <TabsTrigger value="cwt" />
             <TabsTrigger value="mri" />
             <TabsTrigger value="patients" />
           </TabsList>
@@ -355,11 +343,6 @@ const DoctorDashboard = () => {
                               <Button type="button" size="sm" variant="outline" onClick={() => downloadAppointmentImage(a)}>
                                 <Download className="h-3.5 w-3.5 mr-1" /> Download
                               </Button>
-                              {a.attachment_url.startsWith("data:image") && (
-                                <Button type="button" size="sm" variant="secondary" onClick={() => openCwtFromAppointment(a)}>
-                                  <Sparkles className="h-3.5 w-3.5 mr-1" /> Run CWT on this photo
-                                </Button>
-                              )}
                             </div>
                           </div>
                         )}
@@ -382,7 +365,7 @@ const DoctorDashboard = () => {
               <CardHeader>
                 <CardTitle className="text-gray-900 font-bold border-b border-gray-200/90 pb-3">Accepted appointments</CardTitle>
                 <CardDescription>
-                  After accepting: download patient uploads (lab/imaging), add prescriptions, or run AI analysis on a scan image.
+                  After accepting: download patient uploads (lab/imaging) and add prescriptions.
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
@@ -416,11 +399,6 @@ const DoctorDashboard = () => {
                                   <Button type="button" size="sm" variant="outline" onClick={() => downloadAppointmentImage(a)}>
                                     <Download className="h-3.5 w-3.5 mr-1" /> Download
                                   </Button>
-                                  {a.attachment_url?.startsWith("data:image") && (
-                                    <Button type="button" size="sm" variant="secondary" onClick={() => openCwtFromAppointment(a)}>
-                                      <Sparkles className="h-3.5 w-3.5 mr-1" /> Run CWT on visit photo
-                                    </Button>
-                                  )}
                                 </div>
                               </div>
                             )}
@@ -428,9 +406,6 @@ const DoctorDashboard = () => {
                           <div className="flex flex-wrap gap-2">
                             <Button size="sm" variant="secondary" onClick={() => goPrescribe(a.patient_id)}>
                               Prescribe
-                            </Button>
-                            <Button size="sm" variant="outline" onClick={() => openCwtFromAppointment(a)}>
-                              CWT scan
                             </Button>
                             <Button size="sm" onClick={() => void setApptStatus(a.id, "completed")}>
                               Mark completed
@@ -564,23 +539,11 @@ const DoctorDashboard = () => {
             </Card>
           </TabsContent>
 
-          <TabsContent value="cwt" className="mt-0">
-            <DoctorScanPanel
-              fileInputId="cwt-scan-file"
-              cardTitle="CWT (STFT) Alzheimer&apos;s detection"
-              description="Upload a CWT spectrogram image derived from your signal (e.g. STFT-based time–frequency representation). The model expects this representation, not raw MRI."
-              predictPath="/predict"
-              preselectImageDataUrl={preselectCwtImage}
-              onConsumedPreselect={() => setPreselectCwtImage(null)}
-              runButtonLabel="Run CWT model"
-            />
-          </TabsContent>
-
           <TabsContent value="mri" className="mt-0">
             <DoctorScanPanel
               fileInputId="mri-scan-file"
               cardTitle="MRI scan classification"
-              description="Upload an MRI slice or processed MRI image (PNG/JPG). The server runs MRI.h5 on POST /predict/mri — separate from the CWT model."
+              description="Upload an MRI slice or processed MRI image (PNG/JPG). The server runs MRI.h5 on POST /predict/mri."
               predictPath="/predict/mri"
               runButtonLabel="Run MRI model"
             />
