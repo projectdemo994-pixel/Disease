@@ -45,14 +45,25 @@ MRI_CLASS_LABELS_ENV = os.environ.get(
 HF_REPO_ID_MRI = os.environ.get("HF_REPO_ID_MRI", "")
 HF_FILENAME_MRI = os.environ.get("HF_FILENAME_MRI", "MRI.h5")
 
+
+def _cors_origins() -> list[str]:
+    raw = os.environ.get("CORS_ORIGINS", "http://localhost:8080,http://127.0.0.1:8080")
+    return [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
+
+
+# Allow any *.vercel.app frontend unless overridden (set CORS_ORIGIN_REGEX="" to disable).
+_CORS_ORIGIN_REGEX = os.environ.get("CORS_ORIGIN_REGEX", r"https://.*\.vercel\.app")
+
 app = FastAPI(title="CogniPredict ML", version="1.0.0")
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=os.environ.get("CORS_ORIGINS", "http://localhost:8080,http://127.0.0.1:8080").split(","),
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+_cors_kw: dict[str, Any] = {
+    "allow_origins": _cors_origins(),
+    "allow_credentials": True,
+    "allow_methods": ["*"],
+    "allow_headers": ["*"],
+}
+if _CORS_ORIGIN_REGEX.strip():
+    _cors_kw["allow_origin_regex"] = _CORS_ORIGIN_REGEX.strip()
+app.add_middleware(CORSMiddleware, **_cors_kw)
 
 _model: Any = None
 _model_error: str | None = None
@@ -227,6 +238,18 @@ def _labels_for(class_labels_env: str, n: int) -> list[str]:
     return _default_labels(n)
 
 
+def _model_input_shape(model: Any) -> tuple[Any, ...]:
+    shape = getattr(model, "input_shape", None)
+    if shape is not None and not isinstance(shape, list):
+        return shape
+    if isinstance(shape, list) and shape:
+        return shape[0]
+    inputs = getattr(model, "inputs", None)
+    if inputs:
+        return inputs[0].shape
+    raise ValueError("Could not determine model input shape")
+
+
 def _preprocess(img: Image.Image, input_shape: tuple[Any, ...]) -> np.ndarray:
     if len(input_shape) != 4:
         raise ValueError(f"Unexpected input rank: {input_shape}")
@@ -280,13 +303,21 @@ def _run_predict(model: Any, raw: bytes, class_labels_env: str) -> dict[str, Any
 
     try:
         img = Image.open(io.BytesIO(raw))
+        img.load()
     except Exception as e:  # noqa: BLE001
-        raise HTTPException(status_code=400, detail=_api_error_detail(f"Invalid image: {e}")) from e
+        logger.warning("Invalid image upload (%s bytes): %s", len(raw), e)
+        raise HTTPException(
+            status_code=400,
+            detail=_api_error_detail(
+                f"Invalid image. Use a PNG or JPG brain MRI slice ({e}). DICOM/PDF are not supported."
+            ),
+        ) from e
 
-    inp_shape = model.input_shape
     try:
+        inp_shape = _model_input_shape(model)
         batch = _preprocess(img, inp_shape)
     except Exception as e:  # noqa: BLE001
+        logger.warning("Preprocess failed (%s bytes, mode=%s): %s", len(raw), img.mode, e)
         raise HTTPException(status_code=400, detail=_api_error_detail(e)) from e
 
     try:
@@ -323,6 +354,11 @@ def health() -> dict[str, Any]:
             "ok": _model_mri is not None,
             "model_path": MRI_MODEL_PATH,
             "error": _model_mri_error,
+            "input_shape": (
+                [int(x) for x in _model_input_shape(_model_mri) if x is not None]
+                if _model_mri is not None
+                else None
+            ),
         },
     }
 
