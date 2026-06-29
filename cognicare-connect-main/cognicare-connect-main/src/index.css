@@ -2,92 +2,95 @@
 @tailwind components;
 @tailwind utilities;
 
-/* CogniPredict Design System
-   Calm medical teal + soft cream. Relaxing for patients, premium for clinicians.
+/* CogniPredict — Noir clinical palette
+   Charcoal black surfaces, crisp off-white type, teal accent for clarity.
    All colors HSL.
 */
 
 @layer base {
   :root {
     /* Core surfaces */
-    --background: 38 40% 97%;          /* soft cream */
-    --foreground: 195 45% 12%;         /* deep teal-ink */
+    --background: 220 12% 5%;
+    --foreground: 0 0% 96%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 195 45% 12%;
+    --card: 220 10% 9%;
+    --card-foreground: 0 0% 96%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 195 45% 12%;
+    --popover: 220 10% 8%;
+    --popover-foreground: 0 0% 96%;
 
-    /* Brand */
-    --primary: 182 58% 38%;            /* medical teal */
-    --primary-foreground: 38 40% 98%;
-    --primary-glow: 175 70% 55%;       /* aqua glow */
-    --primary-deep: 195 65% 22%;       /* deep teal */
+    /* Brand — teal on black */
+    --primary: 172 62% 46%;
+    /* Text on teal buttons / accent surfaces */
+    --primary-foreground: 0 0% 98%;
+    --primary-glow: 172 75% 58%;
+    --primary-deep: 172 45% 32%;
 
-    --secondary: 32 50% 92%;           /* warm sand */
-    --secondary-foreground: 195 45% 18%;
+    --secondary: 220 8% 13%;
+    --secondary-foreground: 0 0% 92%;
 
-    --muted: 180 20% 94%;
-    --muted-foreground: 195 15% 42%;
+    --muted: 220 8% 14%;
+    --muted-foreground: 220 8% 72%;
 
-    --accent: 28 85% 68%;              /* warm peach accent */
-    --accent-foreground: 195 45% 12%;
+    --accent: 45 92% 58%;
+    --accent-foreground: 220 15% 6%;
 
-    --destructive: 0 70% 55%;
+    --destructive: 0 72% 52%;
     --destructive-foreground: 0 0% 100%;
 
-    --border: 180 18% 88%;
-    --input: 180 18% 88%;
-    --ring: 182 58% 38%;
+    --border: 220 8% 18%;
+    --input: 220 8% 16%;
+    --ring: 172 62% 46%;
 
     --radius: 1rem;
 
     /* Gradients */
-    --gradient-hero: radial-gradient(ellipse at top, hsl(175 70% 55% / 0.18), transparent 60%),
-                     linear-gradient(160deg, hsl(38 40% 97%) 0%, hsl(180 35% 92%) 60%, hsl(175 50% 85%) 100%);
-    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--primary-glow)) 100%);
-    --gradient-deep: linear-gradient(160deg, hsl(195 65% 14%) 0%, hsl(182 58% 22%) 100%);
-    --gradient-card: linear-gradient(145deg, hsl(0 0% 100% / 0.9), hsl(180 30% 96% / 0.7));
+    --gradient-hero: radial-gradient(ellipse 100% 70% at 15% -5%, hsl(172 75% 58% / 0.14), transparent 55%),
+                     radial-gradient(ellipse 70% 50% at 95% 15%, hsl(45 92% 58% / 0.06), transparent 50%),
+                     linear-gradient(168deg, hsl(220 14% 4%) 0%, hsl(220 12% 7%) 45%, hsl(220 10% 5%) 100%);
+    --gradient-primary: linear-gradient(135deg, hsl(172 62% 42%) 0%, hsl(172 75% 58%) 100%);
+    --gradient-deep: linear-gradient(165deg, hsl(220 15% 3%) 0%, hsl(220 12% 7%) 50%, hsl(220 10% 5%) 100%);
+    --gradient-card: linear-gradient(150deg, hsl(220 10% 11% / 0.95), hsl(220 12% 8% / 0.85));
 
     /* Shadows */
-    --shadow-soft: 0 4px 24px -8px hsl(195 45% 30% / 0.15);
-    --shadow-glow: 0 20px 60px -20px hsl(var(--primary) / 0.45);
-    --shadow-elevated: 0 30px 80px -30px hsl(195 65% 22% / 0.35);
+    --shadow-soft: 0 4px 28px -6px hsl(0 0% 0% / 0.55);
+    --shadow-glow: 0 16px 48px -12px hsl(172 75% 58% / 0.35);
+    --shadow-elevated: 0 28px 64px -20px hsl(0 0% 0% / 0.7);
 
-    /* Motion */
     --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
 
-    --sidebar-background: 0 0% 98%;
-    --sidebar-foreground: 240 5.3% 26.1%;
-    --sidebar-primary: 240 5.9% 10%;
+    --sidebar-background: 220 12% 6%;
+    --sidebar-foreground: 0 0% 92%;
+    --sidebar-primary: 172 62% 46%;
     --sidebar-primary-foreground: 0 0% 98%;
-    --sidebar-accent: 240 4.8% 95.9%;
-    --sidebar-accent-foreground: 240 5.9% 10%;
-    --sidebar-border: 220 13% 91%;
-    --sidebar-ring: 217.2 91.2% 59.8%;
+    --sidebar-accent: 220 8% 12%;
+    --sidebar-accent-foreground: 0 0% 96%;
+    --sidebar-border: 220 8% 16%;
+    --sidebar-ring: 172 62% 46%;
   }
 
   .dark {
-    --background: 195 50% 6%;
-    --foreground: 38 40% 96%;
-    --card: 195 45% 9%;
-    --card-foreground: 38 40% 96%;
-    --popover: 195 45% 9%;
-    --popover-foreground: 38 40% 96%;
-    --primary: 175 70% 55%;
-    --primary-foreground: 195 65% 10%;
-    --secondary: 195 30% 14%;
-    --secondary-foreground: 38 40% 96%;
-    --muted: 195 30% 14%;
-    --muted-foreground: 180 15% 65%;
-    --accent: 28 85% 68%;
-    --accent-foreground: 195 45% 12%;
+    --background: 220 12% 5%;
+    --foreground: 0 0% 96%;
+    --card: 220 10% 9%;
+    --card-foreground: 0 0% 96%;
+    --popover: 220 10% 8%;
+    --popover-foreground: 0 0% 96%;
+    --primary: 172 62% 46%;
+    --primary-foreground: 0 0% 98%;
+    --primary-glow: 172 75% 58%;
+    --primary-deep: 172 45% 32%;
+    --secondary: 220 8% 13%;
+    --secondary-foreground: 0 0% 92%;
+    --muted: 220 8% 14%;
+    --muted-foreground: 220 8% 72%;
+    --accent: 45 92% 58%;
+    --accent-foreground: 220 15% 6%;
     --destructive: 0 62.8% 45%;
     --destructive-foreground: 0 0% 100%;
-    --border: 195 30% 18%;
-    --input: 195 30% 18%;
-    --ring: 175 70% 55%;
+    --border: 220 8% 18%;
+    --input: 220 8% 16%;
+    --ring: 172 62% 46%;
   }
 }
 
@@ -98,7 +101,7 @@
     @apply bg-background text-foreground antialiased;
     font-feature-settings: "ss01", "cv11";
   }
-  ::selection { background: hsl(var(--primary) / 0.25); }
+  ::selection { background: hsl(var(--primary) / 0.35); color: hsl(var(--foreground)); }
 }
 
 @layer utilities {
@@ -110,20 +113,20 @@
   .shadow-glow { box-shadow: var(--shadow-glow); }
   .shadow-elevated { box-shadow: var(--shadow-elevated); }
   .text-gradient {
-    background: var(--gradient-primary);
+    background: linear-gradient(135deg, hsl(172 75% 62%) 0%, hsl(172 62% 46%) 45%, hsl(45 92% 62%) 100%);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
   }
   .glass {
-    background: hsl(0 0% 100% / 0.55);
-    border: 1px solid hsl(0 0% 100% / 0.6);
-    backdrop-filter: blur(14px);
+    background: hsl(220 10% 10% / 0.72);
+    border: 1px solid hsl(0 0% 100% / 0.08);
+    backdrop-filter: blur(16px);
   }
   .glass-dark {
-    background: hsl(195 65% 10% / 0.55);
-    border: 1px solid hsl(180 30% 50% / 0.15);
-    backdrop-filter: blur(14px);
+    background: hsl(220 14% 6% / 0.75);
+    border: 1px solid hsl(172 75% 58% / 0.12);
+    backdrop-filter: blur(16px);
   }
   .no-scrollbar {
     -ms-overflow-style: none;
@@ -131,5 +134,100 @@
   }
   .no-scrollbar::-webkit-scrollbar {
     display: none;
+  }
+
+  .mesh-grid {
+    background-image:
+      linear-gradient(hsl(0 0% 100% / 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(0 0% 100% / 0.04) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse at center, black 35%, transparent 78%);
+  }
+
+  .mesh-grid-dark {
+    background-image:
+      linear-gradient(hsl(172 75% 58% / 0.08) 1px, transparent 1px),
+      linear-gradient(90deg, hsl(172 75% 58% / 0.08) 1px, transparent 1px);
+    background-size: 72px 72px;
+  }
+
+  .card-shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .card-shine::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      105deg,
+      transparent 40%,
+      hsl(0 0% 100% / 0.08) 50%,
+      transparent 60%
+    );
+    transform: translateX(-120%);
+    transition: transform 0.7s var(--ease-smooth);
+    pointer-events: none;
+  }
+  .card-shine:hover::after {
+    transform: translateX(120%);
+  }
+
+  .orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(64px);
+    will-change: transform;
+  }
+  .orb-a {
+    width: min(480px, 70vw);
+    height: min(480px, 70vw);
+    top: -12%;
+    left: -8%;
+    animation: drift-a 18s ease-in-out infinite;
+  }
+  .orb-b {
+    width: min(420px, 60vw);
+    height: min(420px, 60vw);
+    top: 28%;
+    right: -12%;
+    animation: drift-b 22s ease-in-out infinite;
+  }
+  .orb-c {
+    width: min(360px, 55vw);
+    height: min(360px, 55vw);
+    bottom: -8%;
+    left: 32%;
+    animation: drift-c 20s ease-in-out infinite;
+  }
+
+  .ring-pulse {
+    animation: ring-pulse 4s ease-in-out infinite;
+  }
+
+  @keyframes drift-a {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(24px, 18px) scale(1.05); }
+  }
+  @keyframes drift-b {
+    0%, 100% { transform: translate(0, 0) scale(1); }
+    50% { transform: translate(-20px, 24px) scale(1.08); }
+  }
+  @keyframes drift-c {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(16px, -20px); }
+  }
+  @keyframes ring-pulse {
+    0%, 100% { opacity: 0.35; transform: scale(1); }
+    50% { opacity: 0.65; transform: scale(1.03); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orb-a, .orb-b, .orb-c, .ring-pulse {
+      animation: none !important;
+    }
+    .card-shine::after {
+      display: none;
+    }
   }
 }

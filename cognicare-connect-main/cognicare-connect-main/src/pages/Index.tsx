@@ -11,7 +11,7 @@ const Index = () => {
   useEffect(() => {
     document.title = "CogniPredict — AI-Powered Cognitive Health & Predictive Care";
     const desc =
-      "CogniPredict fuses immersive 3D AR/VR visualisation with clinical-grade AI to detect cognitive decline early and bring calm, confident care to patients and doctors.";
+      "CogniPredict blends MRI intelligence with calm clinical workflows to detect cognitive decline early — for doctors and patients alike.";
     let meta = document.querySelector('meta[name="description"]');
     if (!meta) {
       meta = document.createElement("meta");

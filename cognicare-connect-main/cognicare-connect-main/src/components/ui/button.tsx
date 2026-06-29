@@ -17,7 +17,7 @@ const buttonVariants = cva(
         link: "text-primary underline-offset-4 hover:underline",
         hero: "bg-gradient-primary text-primary-foreground shadow-glow hover:shadow-elevated hover:-translate-y-0.5 transition-all duration-300",
         soft: "bg-secondary text-secondary-foreground hover:bg-accent hover:text-accent-foreground transition-all",
-        glass: "glass text-foreground hover:bg-white/80 transition-all",
+        glass: "glass text-foreground hover:bg-white/5 transition-all border border-white/10",
       },
       size: {
         default: "h-10 px-4 py-2",

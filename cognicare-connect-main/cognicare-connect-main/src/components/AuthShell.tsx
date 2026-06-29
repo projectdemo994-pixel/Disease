@@ -33,7 +33,7 @@ const AuthShell = ({ title, subtitle, children, footer }: Props) => {
           transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
           className="mx-auto mt-10 w-full max-w-xl glass rounded-3xl p-8 sm:p-10 shadow-elevated"
         >
-          <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-tight">
+          <h1 className="font-display text-3xl sm:text-4xl font-medium tracking-tight text-foreground">
             {title}
           </h1>
           {subtitle && <p className="mt-3 text-muted-foreground">{subtitle}</p>}

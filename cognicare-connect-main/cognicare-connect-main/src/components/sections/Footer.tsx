@@ -4,7 +4,7 @@ const Footer = () => {
   const year = new Date().getFullYear();
 
   return (
-    <footer id="contact" className="relative bg-deep text-primary-foreground overflow-hidden">
+    <footer id="contact" className="relative bg-deep text-foreground overflow-hidden">
       <div className="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-primary-glow/40 to-transparent" />
       <div className="absolute -top-40 left-1/2 -translate-x-1/2 h-80 w-[800px] rounded-full bg-primary-glow/10 blur-3xl" />
 
@@ -16,11 +16,11 @@ const Footer = () => {
               <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-primary shadow-glow">
                 <Brain className="h-5 w-5 text-primary-foreground" strokeWidth={2.4} />
               </span>
-              <span className="font-display text-2xl font-semibold tracking-tight">
+              <span className="font-display text-2xl font-semibold tracking-tight text-foreground">
                 Cogni<span className="text-primary-glow">Predict</span>
               </span>
             </a>
-            <p className="mt-5 text-sm leading-relaxed text-primary-foreground/65 max-w-sm">
+            <p className="mt-5 text-sm leading-relaxed text-muted-foreground max-w-sm">
               Predictive cognitive care for the people we love most.
               Built with empathy, secured by design, scaled by the cloud.
             </p>
@@ -41,7 +41,7 @@ const Footer = () => {
           {/* About us */}
           <div className="lg:col-span-2">
             <h4 className="font-display text-sm font-semibold mb-5 text-primary-glow">About Us</h4>
-            <ul className="space-y-3 text-sm text-primary-foreground/70">
+            <ul className="space-y-3 text-sm text-muted-foreground">
               <li><a href="#" className="hover:text-primary-glow transition-colors">Our mission</a></li>
               <li><a href="#" className="hover:text-primary-glow transition-colors">Research</a></li>
               <li><a href="#" className="hover:text-primary-glow transition-colors">Press</a></li>
@@ -52,7 +52,7 @@ const Footer = () => {
           {/* Schedule */}
           <div className="lg:col-span-2">
             <h4 className="font-display text-sm font-semibold mb-5 text-primary-glow">Schedule</h4>
-            <ul className="space-y-3 text-sm text-primary-foreground/70">
+            <ul className="space-y-3 text-sm text-muted-foreground">
               <li><a href="#" className="hover:text-primary-glow transition-colors">Book a demo</a></li>
               <li><a href="#" className="hover:text-primary-glow transition-colors">Clinical trial</a></li>
               <li><a href="#" className="hover:text-primary-glow transition-colors">Partnership</a></li>
@@ -63,7 +63,7 @@ const Footer = () => {
           {/* Quick links */}
           <div className="lg:col-span-2">
             <h4 className="font-display text-sm font-semibold mb-5 text-primary-glow">Quick Links</h4>
-            <ul className="space-y-3 text-sm text-primary-foreground/70">
+            <ul className="space-y-3 text-sm text-muted-foreground">
               <li><a href="#features" className="hover:text-primary-glow transition-colors">Features</a></li>
               <li><a href="#benefits" className="hover:text-primary-glow transition-colors">Benefits</a></li>
               <li><a href="#technology" className="hover:text-primary-glow transition-colors">Technology</a></li>
@@ -74,7 +74,7 @@ const Footer = () => {
           {/* Contact */}
           <div className="lg:col-span-2">
             <h4 className="font-display text-sm font-semibold mb-5 text-primary-glow">Get in Touch</h4>
-            <ul className="space-y-3 text-sm text-primary-foreground/70">
+            <ul className="space-y-3 text-sm text-muted-foreground">
               <li className="flex items-start gap-2">
                 <Mail className="h-4 w-4 mt-0.5 text-primary-glow" />
                 <span>hello@cognipredict.ai</span>
@@ -91,7 +91,7 @@ const Footer = () => {
           </div>
         </div>
 
-        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-primary-foreground/50">
+        <div className="border-t border-white/10 pt-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-muted-foreground">
           <p>© {year} CogniPredict Health, Inc. All rights reserved.</p>
           <div className="flex items-center gap-6">
             <a href="#" className="hover:text-primary-glow transition-colors">Privacy</a>
