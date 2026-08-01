@@ -94,9 +94,18 @@ const PatientForm = ({ onDone, toast }: { onDone: () => void; toast: any }) => {
       password: v.password,
       options: {
         emailRedirectTo: `${window.location.origin}/login`,
-        data: { full_name: v.full_name, phone: v.phone, role: "patient", avatar_url: avatarUrl },
+        // Do NOT put data-URL avatars in user metadata — they inflate the JWT and
+        // cause browser "Failed to fetch" on every Supabase request.
+        data: { full_name: v.full_name, phone: v.phone, role: "patient" },
       },
     });
+    if (!error && avatarUrl) {
+      const { data: sess } = await supabase.auth.getSession();
+      const uid = sess.session?.user?.id;
+      if (uid) {
+        await supabase.from("profiles").update({ avatar_url: avatarUrl }).eq("id", uid);
+      }
+    }
     setSubmitting(false);
     if (error) return toast({ title: "Signup failed", description: error.message, variant: "destructive" });
     toast({ title: "Application submitted", description: "An admin will review your patient account shortly." });
@@ -170,15 +179,22 @@ const DoctorForm = ({ onDone, toast }: { onDone: () => void; toast: any }) => {
       password: v.password,
       options: {
         emailRedirectTo: `${window.location.origin}/login`,
+        // Keep metadata small — large data-URL avatars break browser fetches via huge JWTs.
         data: {
           full_name: v.full_name,
           specialization: v.specialization,
           experience_years: String(v.experience_years),
           role: "doctor",
-          avatar_url: avatarUrl,
         },
       },
     });
+    if (!error && avatarUrl) {
+      const { data: sess } = await supabase.auth.getSession();
+      const uid = sess.session?.user?.id;
+      if (uid) {
+        await supabase.from("profiles").update({ avatar_url: avatarUrl }).eq("id", uid);
+      }
+    }
     setSubmitting(false);
     if (error) return toast({ title: "Signup failed", description: error.message, variant: "destructive" });
     toast({ title: "Application submitted", description: "An admin will review your account shortly." });

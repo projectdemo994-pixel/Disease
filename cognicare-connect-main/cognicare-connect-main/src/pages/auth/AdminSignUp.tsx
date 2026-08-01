@@ -58,9 +58,17 @@ const AdminSignUp = () => {
       password: v.password,
       options: {
         emailRedirectTo: `${window.location.origin}/login`,
-        data: { full_name: v.full_name, role: "admin", avatar_url: avatarUrl },
+        // Keep metadata small — large data-URL avatars break browser fetches via huge JWTs.
+        data: { full_name: v.full_name, role: "admin" },
       },
     });
+    if (!error && avatarUrl) {
+      const { data: sess } = await supabase.auth.getSession();
+      const uid = sess.session?.user?.id;
+      if (uid) {
+        await supabase.from("profiles").update({ avatar_url: avatarUrl }).eq("id", uid);
+      }
+    }
     setSubmitting(false);
     if (error) return toast({ title: "Signup failed", description: error.message, variant: "destructive" });
     toast({ title: "Admin created", description: "You can now log in." });
