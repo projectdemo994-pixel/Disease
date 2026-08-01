@@ -286,6 +286,31 @@ export type Database = {
         }
         Returns: undefined
       }
+      admin_list_managed_users: {
+        Args: {
+          _role: Database["public"]["Enums"]["app_role"]
+        }
+        Returns: {
+          user_id: string
+          role: Database["public"]["Enums"]["app_role"]
+          status: Database["public"]["Enums"]["doctor_approval_status"]
+          rejection_reason: string | null
+          full_name: string | null
+          phone: string | null
+          specialization: string | null
+          experience_years: number | null
+          patient_code: string | null
+        }[]
+      }
+      admin_set_approval_status: {
+        Args: {
+          target_user_id: string
+          target_role: Database["public"]["Enums"]["app_role"]
+          next_status: Database["public"]["Enums"]["doctor_approval_status"]
+          reason?: string | null
+        }
+        Returns: undefined
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

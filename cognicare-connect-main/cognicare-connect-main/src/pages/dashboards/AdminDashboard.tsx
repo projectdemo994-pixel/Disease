@@ -33,45 +33,67 @@ const AdminDashboard = () => {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const loadUsersByRole = async (role: ManagedRole) => {
-    const statusTable = role === "doctor" ? "doctor_status" : "patient_status";
-    const { data: roles, error: roleErr } = await supabase
-      .from("user_roles")
-      .select("user_id, role")
-      .eq("role", role);
-    if (roleErr) throw roleErr;
+    // Prefer SECURITY DEFINER RPC — direct table selects often return [] under RLS
+    // even when SQL Editor (as postgres) shows pending users.
+    const { data, error } = await supabase.rpc("admin_list_managed_users", { _role: role });
+    if (error) {
+      // Fallback for DBs that don't have the RPC yet
+      if (!/admin_list_managed_users|function|schema cache/i.test(error.message)) throw error;
 
-    const ids = (roles ?? []).map((r) => r.user_id);
-    if (!ids.length) return [];
+      const statusTable = role === "doctor" ? "doctor_status" : "patient_status";
+      const { data: roles, error: roleErr } = await supabase
+        .from("user_roles")
+        .select("user_id, role")
+        .eq("role", role);
+      if (roleErr) throw roleErr;
 
-    const [{ data: statusRows, error: statusErr }, { data: profiles, error: profileErr }] = await Promise.all([
-      supabase.from(statusTable).select("user_id,status,rejection_reason").in("user_id", ids),
-      supabase
-        .from("profiles")
-        .select("id,full_name,phone,specialization,experience_years,patient_code")
-        .in("id", ids),
-    ]);
+      const ids = (roles ?? []).map((r) => r.user_id);
+      if (!ids.length) {
+        throw new Error(
+          "No accounts visible. Your login may not have admin in user_roles, or RLS is blocking. Run 20260801140000_admin_list_rpc.sql and ensure your email has role=admin.",
+        );
+      }
 
-    if (statusErr) throw statusErr;
-    if (profileErr) throw profileErr;
+      const [{ data: statusRows, error: statusErr }, { data: profiles, error: profileErr }] = await Promise.all([
+        supabase.from(statusTable).select("user_id,status,rejection_reason").in("user_id", ids),
+        supabase
+          .from("profiles")
+          .select("id,full_name,phone,specialization,experience_years,patient_code")
+          .in("id", ids),
+      ]);
+      if (statusErr) throw statusErr;
+      if (profileErr) throw profileErr;
 
-    const statusMap = new Map((statusRows ?? []).map((s) => [s.user_id, s]));
-    const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+      const statusMap = new Map((statusRows ?? []).map((s) => [s.user_id, s]));
+      const profileMap = new Map((profiles ?? []).map((p) => [p.id, p]));
+      return ids.map((id) => {
+        const s = statusMap.get(id);
+        const p = profileMap.get(id);
+        return {
+          user_id: id,
+          role,
+          status: (s?.status as ApprovalStatus | undefined) ?? "pending",
+          rejection_reason: s?.rejection_reason ?? null,
+          full_name: p?.full_name ?? null,
+          phone: p?.phone ?? null,
+          specialization: p?.specialization ?? null,
+          experience_years: p?.experience_years ?? null,
+          patient_code: p?.patient_code ?? null,
+        } satisfies ManagedUser;
+      });
+    }
 
-    return ids.map((id) => {
-      const s = statusMap.get(id);
-      const p = profileMap.get(id);
-      return {
-        user_id: id,
-        role,
-        status: (s?.status as ApprovalStatus | undefined) ?? "pending",
-        rejection_reason: s?.rejection_reason ?? null,
-        full_name: p?.full_name ?? null,
-        phone: p?.phone ?? null,
-        specialization: p?.specialization ?? null,
-        experience_years: p?.experience_years ?? null,
-        patient_code: p?.patient_code ?? null,
-      };
-    });
+    return ((data ?? []) as Array<Record<string, unknown>>).map((row) => ({
+      user_id: String(row.user_id),
+      role,
+      status: (row.status as ApprovalStatus | undefined) ?? "pending",
+      rejection_reason: (row.rejection_reason as string | null) ?? null,
+      full_name: (row.full_name as string | null) ?? null,
+      phone: (row.phone as string | null) ?? null,
+      specialization: (row.specialization as string | null) ?? null,
+      experience_years: (row.experience_years as number | null) ?? null,
+      patient_code: (row.patient_code as string | null) ?? null,
+    }));
   };
 
   const refreshUsers = async () => {
@@ -83,6 +105,14 @@ const AdminDashboard = () => {
       ]);
       setDoctorUsers(docs);
       setPatientUsers(patients);
+      if (!docs.length && !patients.length) {
+        toast({
+          title: "Queue is empty",
+          description:
+            "If you already registered users in SQL, your admin account likely has no admin row in user_roles. Run the admin RPC SQL and grant yourself admin.",
+          variant: "destructive",
+        });
+      }
     } catch (error: any) {
       toast({ title: "Failed to load admin data", description: error.message, variant: "destructive" });
     } finally {
@@ -103,16 +133,26 @@ const AdminDashboard = () => {
         : null;
 
     try {
-      const { error } = await supabase
-        .from(table)
-        .update({
-          status: nextStatus,
-          reviewed_by: user?.id ?? null,
-          reviewed_at: new Date().toISOString(),
-          rejection_reason: rejectionReason,
-        })
-        .eq("user_id", row.user_id);
-      if (error) throw error;
+      const { error: rpcErr } = await supabase.rpc("admin_set_approval_status", {
+        target_user_id: row.user_id,
+        target_role: row.role,
+        next_status: nextStatus,
+        reason: rejectionReason,
+      });
+      if (rpcErr) {
+        // Fallback to direct update if RPC not deployed yet
+        if (!/admin_set_approval_status|function|schema cache/i.test(rpcErr.message)) throw rpcErr;
+        const { error } = await supabase
+          .from(table)
+          .update({
+            status: nextStatus,
+            reviewed_by: user?.id ?? null,
+            reviewed_at: new Date().toISOString(),
+            rejection_reason: rejectionReason,
+          })
+          .eq("user_id", row.user_id);
+        if (error) throw error;
+      }
       toast({ title: "Status updated", description: `${row.role} account ${nextStatus}.` });
       await refreshUsers();
     } catch (error: any) {
